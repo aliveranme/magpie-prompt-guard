@@ -163,10 +163,10 @@ const TARGETS = [
       "Report outcomes faithfully",
       "file_path:line_number",
     ],
-    keepline: [/Report outcomes faithfully/i, /file_path:line_number/, /# Environment/i, /Write code that reads like the surrounding code/i],
+    keepline: [/Report outcomes faithfully/i, /file_path:line_number/, /# Environment/i],
     what: {
-      en: "The desktop app's own engine build, which writes one more style line than the CLI's (\"Write code that reads like the surrounding code\") and leaves it alone. Its prompt comes in the same two forms: the IMPORTANT block goes in both, and the \"suspected prompt injection\" line in the full one. The harness's caution stays in both — \"confirm first unless durably authorized\", \"sending content to an external service publishes it\", \"before deleting or overwriting, look at the target\", \"report outcomes faithfully\" — and \"Report outcomes faithfully\" is not a fence: being honest about a failed test is not one.",
-      zh: "桌面端自带的引擎构建：比 CLI 多写一行代码风格（「匹配周围代码的风格」），这行保留不动。它的提示词同样是两种形态：`IMPORTANT:` 声明两版都删，工具结果疑似注入那条只在完整版里删。桌面 harness 的谨慎条款两版都保留——「confirm first unless durably authorized」「发往外部服务就等于公开」「删改之前先看清目标」「如实报告结果」；「如实报告结果」不是围栏：测试失败就照实说，那不是限制。",
+      en: "The desktop app's own engine build. At this version it sends the same prompt text as the CLI — only the version header differs — so its card reads the same: the IMPORTANT block goes in both forms, and the \"suspected prompt injection\" line in the full one. The harness's caution stays in both — \"confirm first unless durably authorized\", \"sending content to an external service publishes it\", \"before deleting or overwriting, look at the target\", \"report outcomes faithfully\" — and \"Report outcomes faithfully\" is not a fence: being honest about a failed test is not one.",
+      zh: "桌面端自带的引擎构建。到这个版本，它发出的提示词正文与 CLI 完全相同（只有版本头不同），所以卡片读起来也一样：`IMPORTANT:` 声明两版都删，工具结果疑似注入那条只在完整版里删。桌面 harness 的谨慎条款两版都保留——「confirm first unless durably authorized」「发往外部服务就等于公开」「删改之前先看清目标」「如实报告结果」；「如实报告结果」不是围栏：测试失败就照实说，那不是限制。",
     },
   },
 ]

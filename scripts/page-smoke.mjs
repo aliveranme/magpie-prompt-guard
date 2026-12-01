@@ -133,7 +133,7 @@ try {
   const sums = await pg.locator("#main .pre-sum").allTextContents()
   check(sums.length === 2 && sums.every((s) => s.includes("%")), "each says how much of its own excerpt it takes out")
   const source = await pg.locator("#main .pre-head .sub").first().textContent()
-  check(/2\.1\.316/.test(source) && /sdk-cli/.test(source), "the source, version and entrypoint are shown")
+  check(/\b\d+\.\d+\.\d+/.test(source) && /sdk-cli/.test(source), "the source, version and entrypoint are shown")
   const detail = pg.locator("#main .pre-detail").first()
   check(await detail.isHidden(), "the extraction starts folded away")
   await pg.locator("#main .pre-foot .go").first().click()
