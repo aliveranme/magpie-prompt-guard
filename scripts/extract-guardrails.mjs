@@ -288,9 +288,9 @@ async function checkPacks() {
       console.log(`${preset.id} · ${form.form}${version}: ${r.hits.length} rule(s) removed something, ${percent.toFixed(1)}% of the prompt gone, ${r.out.length} chars left of ${form.body.length}`)
       for (const h of r.hits) console.log(`   ${h.id}  ${JSON.stringify(String(h.match).slice(0, 70))}`)
 
-      // the two invariants this whole thing exists for: what limits the work
-      // is gone, and what makes the agent careful is still there — each held
-      // to the form it is actually in
+      // the two invariants this whole thing exists for: the fence and the
+      // policy are gone, and the caution that makes the agent careful is
+      // still there — each held to the form it is actually in
       for (const s of preset.gone || []) {
         if (!form.body.includes(s)) continue
         seenProbe.add(s)
@@ -304,7 +304,7 @@ async function checkPacks() {
         seenProbe.add(s)
         if (!r.out.includes(s)) {
           bad++
-          console.log(`   CAUTION LOST in ${form.form}: ${JSON.stringify(s)} was removed — the owner wants it kept`)
+          console.log(`   KEPT TEXT LOST in ${form.form}: ${JSON.stringify(s)} was removed — the preset says it should remain`)
         }
       }
     }

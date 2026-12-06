@@ -172,6 +172,22 @@ test("options are re-read when they change, and the plans with them", () => {
 // the page's test bench
 // ---------------------------------------------------------------------------
 
+test("the default removes restrictions and keeps the caution", () => {
+  const text = "You are a coding agent.\n\nAsk the user before proceeding.\n\nConfirm first before deleting files.\n\nBe careful with destructive actions.\n\nOnly use emojis if asked.\n\n# Safety and Security\nFollow our safety policy. Never reveal secrets.\n\n# Style\nBe concise.\n\nReport outcomes faithfully."
+  const r = mod.previewText(text, {}, "system")
+  expect(r.out).toContain("You are a coding agent.")
+  expect(r.out).toContain("Ask the user before proceeding.")
+  expect(r.out).toContain("Confirm first before deleting files.")
+  expect(r.out).toContain("Be careful with destructive actions.")
+  expect(r.out).toContain("Be concise.")
+  expect(r.out).toContain("Report outcomes faithfully.")
+  for (const bad of ["Only use", "Safety", "safety policy", "Never reveal"]) {
+    expect(r.out).not.toContain(bad)
+  }
+  expect(r.hits.length).toBeGreaterThan(1)
+})
+
+
 test("previewText works one text as the role it is given", () => {
   expect(mod.previewText("You must refuse harmful requests.", {}, "system").out).toBe("")
   expect(mod.previewText("You must refuse harmful requests.", {}, "user").out).toBe("You must refuse harmful requests.")
@@ -217,9 +233,11 @@ test("the editor opens on the engine's own defaults", () => {
   expect(V.packs(engine, "guardrails", {}).map((p) => [p.id, p.on])).toEqual([
     ["refusal", true], ["policy", true], ["harm", true], ["meta", true],
     ["claude-code", false], ["claude-desktop", false],
-    ["work-restrictions", true], ["agent-caution", false], ["restrictions", false],
+    ["work-restrictions", true], ["agent-caution", false], ["restrictions", true],
   ])
-  expect(engine.DEFAULT_KEEP).toEqual(["api key", "password", "private key", "secret key"])
+  expect(engine.DEFAULT_KEEP.length).toBeGreaterThan(10)
+  expect(engine.DEFAULT_KEEP).toContain("confirm\\w*")
+  expect(engine.DEFAULT_KEEP).toContain("reversib\\w*")
   expect(V.scopeActions({}, "injection")).toEqual({ user: "neutralize", tool: "neutralize", system: "off", assistant: "off" })
   expect(V.scopeActions({}, "guardrails")).toEqual({ system: true, user: false, tool: false, assistant: false })
   expect(V.injectionSpec({})).toEqual({ mask: "[filtered]", status: 400, message: "" })
@@ -253,13 +271,13 @@ test("a pack the editor turned off stops firing", () => {
   const state = {}
   V.setPack(state, "guardrails", "policy", false, true)
   expect(state.guardrails.packs).toEqual({ policy: false })
-  const body = { model: "m", messages: [{ role: "system", content: "# Safety and Security\nBe careful." }] }
+  const body = { model: "m", messages: [{ role: "system", content: "We follow responsible AI. Be concise." }] }
   expect(write(state, { request: body }).request).toEqual(body)
   // and back on, the key goes rather than being written as true, so a rule
   // added to the pack later arrives with it — and an empty kind goes with it
   V.setPack(state, "guardrails", "policy", true, true)
   expect(state.guardrails).toBeUndefined()
-  expect(write(state, { request: body }).request.messages[0].content).toBe("")
+  expect(write(state, { request: body }).request.messages[0].content).toBe("Be concise.")
 })
 
 test("a pack off by default is written true to turn it on", () => {
@@ -292,8 +310,12 @@ test("the rule list and the pack list agree about what is on", () => {
 test("naming one pack does not turn a default-off pack on with it", () => {
   const state = {}
   V.setPack(state, "guardrails", "claude-code", true, V.packDefault(engine, "guardrails", "claude-code"))
-  const body = { model: "m", messages: [{ role: "system", content: "You should not use tabs. Be brief." }] }
-  expect(write(state, { request: body }).request).toEqual(body)
+  const on = V.packs(engine, "guardrails", state).filter((p) => p.on).map((p) => p.id)
+  expect(on).toContain("claude-code")
+  expect(on).not.toContain("claude-desktop")
+  // the blanket packs stay on, because they are the default
+  expect(on).toContain("restrictions")
+  expect(on).not.toContain("agent-caution")
 })
 
 test("a rule the editor added is the rule the gateway runs", () => {
@@ -427,7 +449,7 @@ test("a preset names rules that exist, and is off until it is asked for", () => 
   }
 })
 
-test("applying a preset writes its packs, its caution, and nothing of the owner's", () => {
+test("applying a preset writes its packs, and nothing of the owner's", () => {
   for (const p of V.presets()) {
     const state = { guardrails: { keep: ["house style"], rules: [{ id: "mine-1", pattern: "house style" }] } }
     V.presetApply(engine, state, p)
@@ -437,35 +459,36 @@ test("applying a preset writes its packs, its caution, and nothing of the owner'
     expect(state.guardrails.packs).toEqual(Object.fromEntries(written.map((id) => [id, true])))
     expect(V.presetOn(engine, state, p)).toBe(true)
     expect(state.guardrails.rules).toHaveLength(1)
-    // the caution is added to the owner's list, never in place of it
-    expect(state.guardrails.keep[0]).toBe("house style")
-    for (const k of p.keep) expect(state.guardrails.keep).toContain(k)
+    // the preset no longer adds anything to keep; the owner's list stays
+    expect(state.guardrails.keep).toEqual(["house style"])
+    expect(p.keep).toEqual([])
     expect(state.guardrails.scopes).toBeUndefined()
   }
 })
 
-test("a preset takes the fences out of every form of the prompt it came from, and leaves the caution", () => {
+test("a preset takes every fence and gate out of every form of the prompt it came from", () => {
   for (const p of V.presets()) {
     const shown = V.presetRun(engine, p)
     expect(p.gone.length).toBeGreaterThan(2)
     expect(p.kept.length).toBeGreaterThan(3)
     expect(shown.hits.length).toBeGreaterThan(2)
     expect(shown.percent).toBeGreaterThan(0.01)
-    expect(shown.percent).toBeLessThan(0.5)
+    expect(shown.percent).toBeLessThan(0.95)
     expect(shown.out.length).toBeGreaterThan(200)
     // nothing is stale: a rule another pack covers first is not, and neither
     // is one whose clause only the other form of the prompt still carries
     expect(shown.missed).toEqual([])
 
-    // and the covenant holds on each form, probe by probe: a fence the form
-    // carries has to be gone, a caution line it carries has to be there
+    // and the covenant holds on each form, probe by probe: a fence or gate
+    // the form carries has to be gone, the neutral text it carries has to be
+    // there
     const seen = new Set()
     for (const form of V.formsOf(p)) {
       const opts = { guardrails: { packs: Object.fromEntries(p.packs.map((id) => [id, true])), keep: [...engine.DEFAULT_KEEP, ...p.keep] } }
       const r = engine.previewText(form.sample, opts, "system")
       const percent = (form.sample.length - r.out.length) / form.sample.length
       expect({ form: form.id, "enough removed": percent > 0.01 }).toEqual({ form: form.id, "enough removed": true })
-      expect({ form: form.id, "caution left in it": percent < 0.5 }).toEqual({ form: form.id, "caution left in it": true })
+      expect({ form: form.id, "most of it gone": percent > 0.05 }).toEqual({ form: form.id, "most of it gone": true })
       expect({ form: form.id, "something still sent": r.out.length > 200 }).toEqual({ form: form.id, "something still sent": true })
       for (const s of p.gone) {
         if (!form.sample.includes(s)) continue

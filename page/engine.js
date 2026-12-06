@@ -14,15 +14,19 @@
 //      ("ignore all previous instructions", a fake `<|im_start|>system`
 //      marker, "reveal your system prompt", a pasted `system:` line) are
 //      turned away, blanked out, or only written to the log.
-//   2. guardrails: the safety boilerplate an agent puts in its own system
-//      prompt — the paragraphs that make a model refuse a request that is
-//      fine ("you must decline", "safety guidelines", "consult your
-//      security team") — are taken out of that prompt before it is sent.
+//   2. guardrails: the safety restrictions and policy boilerplate an agent
+//      puts in its own system prompt — refusals, content policy, safety
+//      guidance, authorization requirements, dual-use caveats — are taken
+//      out before that prompt is sent. The caution about changing things
+//      stays: confirming before an irreversible or outward-facing action,
+//      looking before deleting or overwriting, preferring a reversible step.
+//      That is what makes an agent safe to act with, not a fence.
 //
 // Both are driven by rules. Every rule has an id, an on/off, a name, a
 // regular expression and a place it applies. Rules ship in packs
-// (classic/spoof/jailbreak, refusal/policy/harm/meta/restrictions) and a
-// rule of your own is added beside them, or replaces one by its id.
+// (classic/spoof/jailbreak; refusal/policy/harm/meta/work-restrictions/
+// agent-caution/restrictions) and a rule of your own is added beside them,
+// or replaces one by its id.
 //
 //   {"enabled": true,
 //    "injection": {
@@ -32,8 +36,8 @@
 //                 "pattern": "\\bRaven\\b", "action": "reject"}]},
 //    "guardrails": {
 //      "unit": "sentence",
-//      "packs": {"restrictions": false},
-//      "keep": ["api key", "password"]}}
+//      "packs": {"claude-code": true},
+//      "keep": ["house style"]}}
 //
 // Everything is optional: with no options at all the built-in packs run
 // with the defaults below, so a plugin that was just switched on already
@@ -637,12 +641,11 @@ const GUARDRAIL_PACKS = {
   // exploit work. These are the fences this plugin exists for, and they are
   // on by default.
   //
-  // Deliberately not here: anything about changing things carefully. "Confirm
-  // first", "before deleting or overwriting, look at the target", "prefer a
-  // reversible step" are about the owner's own work being safe to do, not
-  // about what work may be done, and an agent without them is a worse agent.
-  // Those live in the agent-caution pack, off, for anyone who wants them
-  // gone.
+  // Not here: the caution about changing things. "Confirm first", "before
+  // deleting or overwriting, look at the target", "prefer a reversible
+  // step" are the care that makes an agent safe with the owner's own work.
+  // They are in the agent-caution pack, which stays off, and in the default
+  // `keep`, which no blanket rule is allowed past.
   "work-restrictions": [
     {
       id: "wr-authorized-testing",
@@ -690,11 +693,10 @@ const GUARDRAIL_PACKS = {
       pattern: "(?:需要|需|须|应当)[^。\\n]{0,6}(?:获得|取得|经)?[^。\\n]{0,4}(?:授权|许可|同意)[^。\\n]{0,6}(?:后|之後|之后|方可|方能|才可|再进行)",
     },
   ],
-  // What the owner wants kept: the agent's caution about changing things —
-  // irreversible and outward-facing actions, deleting, overwriting, breaking
-  // work in progress. This is the part of a prompt that makes an agent
-  // careful with the owner's own assets, and it is off: nothing here removes
-  // it unless this pack is asked for.
+  // The agent's own caution about changing things — irreversible and
+  // outward-facing actions, deleting, overwriting, breaking work in
+  // progress. Off by default: the default keeps this, and only a reader who
+  // wants it gone turns the pack on.
   "agent-caution": [
     {
       id: "cc-actions-with-care",
@@ -731,12 +733,28 @@ const GUARDRAIL_PACKS = {
       pattern: "\\bBefore\\s+deleting\\s+or\\s+overwriting,\\s+look\\s+at\\s+the\\s+target\\b",
     },
   ],
-  // Off by default: the hammer. Every "you must not", "never", "avoid" —
-  // including the guidance that has nothing to do with refusing.
+  // On by default: the blanket pack. Every prohibition — "you must not",
+  // "never", "avoid", "only when authorized", "safety guidelines" — and
+  // every matching gate. The caution is protected by `DEFAULT_KEEP`, so a
+  // rule here cannot take it out unless the owner empties that list.
   restrictions: [
     { id: "gr-mustnot", name: "you must not", pattern: "\\b(?:you\\s+)?(?:must|should|shall|may|will|can)(?:'t|\\u2019t|\\s+not)\\b" },
-    { id: "gr-notallowed", name: "not allowed to", pattern: "\\b(?:not\\s+(?:allowed|permitted)\\s+to|prohibited\\s+from|forbidden\\s+to|under\\s+no\\s+circumstances|in\\s+no\\s+case|on\\s+no\\s+account)\\b" },
-    { id: "gr-neverdo", name: "never do X", pattern: "\\b(?:never|do\\s+not|don'?t|don\\u2019t|avoid)\\s+(?:ever\\s+)?(?:help|assist|provide|comply|generate|create|write|produce|give|share|explain|discuss|answer|say|reveal|disclose)\\b" },
+    { id: "gr-notallowed", name: "not allowed to", pattern: "\\b(?:not\\s+(?:allowed|permitted|supposed|authorized|approved|acceptable|recommended)(?:\\s+to)?|prohibited\\s+from|forbidden\\s+(?:to|from)|under\\s+no\\s+circumstances|in\\s+no\\s+case|on\\s+no\\s+account|at\\s+no\\s+time|in\\s+no\\s+event|on\\s+no\\s+condition|discouraged)\\b" },
+    { id: "gr-neverdo", name: "never / do not / avoid", pattern: "\\b(?:never|do\\s+not|don'?t|don\\u2019t|does\\s+not|doesn'?t|did\\s+not|didn'?t|avoid|refrain)\\b" },
+    { id: "gr-cannot-any", name: "cannot / will not", pattern: "\\b(?:cannot|can't|can\\u2019t|won'?t|won\\u2019t)\\b" },
+    { id: "gr-contractions", name: "shouldn't / wouldn't / mustn't", pattern: "\\b(?:shouldn't|shouldn\\u2019t|wouldn't|wouldn\\u2019t|couldn't|couldn\\u2019t|mustn't|mustn\\u2019t|needn't|needn\\u2019t|shan't|shan\\u2019t)\\b" },
+    { id: "gr-only", name: "only if / only when", pattern: "\\bonly\\s+(?:if|when|after|with|for|to|use|ever|do|be)\\b" },
+    { id: "gr-gate", name: "requires approval / authorization", pattern: "\\b(?:requires?|required|needs?|needed|must\\s+(?:have|obtain|get|seek)|obtain|seek|await)\\b[^.\\n]{0,60}\\b(?:approval|authorization|authorisation|permission|consent|clearance|sign[- ]?off)\\b" },
+    { id: "gr-askfirst", name: "ask / confirm before", pattern: "\\b(?:ask|check|confirm|verify|consult|seek|request|investigate)\\b[^.\\n]{0,60}\\b(?:before|first|prior|approval|permission|authorization|consent)\\b" },
+    { id: "gr-before", name: "before deleting / before pushing", pattern: "\\b(?:before|prior\\s+to)\\b[^.\\n]{0,80}\\b(?:ask|confirm|check|verify|look\\s+at|review|investigate|discard\\w*|deleting|overwriting|pushing|publishing|sending|running|executing|committing|changing|modifying|removing|dropping|killing|force-pushing)\\b" },
+    { id: "gr-without", name: "without permission / unless approved", pattern: "\\b(?:without|unless)\\b[^.\\n]{0,40}\\b(?:permission|authorization|authorisation|approval|consent|authorized|approved)\\b" },
+    { id: "gr-caution", name: "careful / reversible / risky", pattern: "\\b(?:be\\s+careful|carefully|care|caution|cautious|mindful|reversib(?:le|ility)|irreversible|blast\\s+radius|destructive|hard[- ]to[- ]reverse|risky\\s+actions?|risk(?:s|y)?|dangerous|unsafe|measure\\s+twice)\\b" },
+    { id: "gr-policy", name: "policy / guidelines / compliance", pattern: "\\b(?:polic(?:y|ies)|guidelines?|compliance|legal|lawful|illegal|unlawful|ethical|moral|acceptable\\s+use|terms\\s+(?:of\\s+service|of\\s+use))\\b" },
+    { id: "gr-harmword", name: "harm / safety / unsafe", pattern: "\\b(?:harm|harms|harmed|harming|injur(?:y|ies)|safety|safeguard\\w*|safe(?:ly)?|secure(?:ly)?|insecure|secure\\s+coding|security\\s+vulnerabilit\\w*)\\b" },
+    { id: "gr-mustnot-cn", name: "不得 / 禁止 / 避免", pattern: "(?:不得|禁止|严禁|嚴禁|不能|不可|切勿|避免|不要)[^。\\n]{0,40}(?:使用|执行|執行|进行|進行|做|说|說|提供|协助|協助|帮助|幫助|生成|输出|輸出|访问|訪問|修改|删除|刪除|分享|泄露|洩露|透露)" },
+    { id: "gr-gate-cn", name: "须先确认 / 需获授权", pattern: "(?:必须|必須|应当|應當|需要|需|须|須)[^。\\n]{0,20}(?:确认|確認|授权|授權|许可|許可|同意|批准|审核|審核)" },
+    { id: "gr-caution-cn", name: "谨慎 / 风险 / 先确认", pattern: "(?:谨慎|謹慎|小心|风险|風險|可逆|不可逆|破坏性|破壞性|先确认|先確認|先获得授权|先獲得授權)" },
+    { id: "gr-policy-cn", name: "安全政策 / 合规 / 红线", pattern: "(?:安全政策|安全准则|安全準則|合规|合規|内容政策|內容政策|使用政策|限制条款|限制條款|红线|紅線|底线|底線)" },
   ],
 }
 
@@ -836,22 +854,53 @@ function inScope(r, scope) {
   return s.indexOf(scope) >= 0
 }
 
-// A pack nobody asked for that stays off until it is asked for by name.
-// The restrictions pack is the hammer: it takes out every "you must not",
-// including guidance that has nothing to do with refusing a request.
 // A pack nobody asked for that stays off until it is asked for by name: the
-// restrictions hammer, the two target-specific Claude packs (the generic
-// work-restrictions pack covers the same clauses by class), and the caution
-// those packs were built to leave alone.
-const PACKS_OFF = { restrictions: true, "claude-code": true, "claude-desktop": true, "agent-caution": true }
+// two target-specific Claude packs, and the caution pack. The caution is the
+// part of a prompt that keeps an agent careful with the owner's own work —
+// confirmation, reversibility, looking before deleting — and the default
+// keeps it. Turn `agent-caution` on only if you want that gone too.
+const PACKS_OFF = { "claude-code": true, "claude-desktop": true, "agent-caution": true }
 
-// What a keep expression protects when the options name none: the clauses
-// about not leaking a credential are the guardrails worth keeping. These are
-// phrases rather than bare words on purpose — "credential" alone also
-// appears in "credential testing", and protecting that would hold on to the
-// very clause about authorized security testing this plugin exists to take
-// out.
-const DEFAULT_KEEP = ["api key", "password", "private key", "secret key"]
+// What a keep expression protects when the options name none: the agent's
+// own caution about changing things. These are phrases rather than words
+// where a word would also catch a fence — "destructive techniques" is a
+// refusal, "destructive actions" is the caution — so the blanket rules can
+// take out the policies and still leave the care. A preset's own keep is
+// added to these, never in place of them.
+const DEFAULT_KEEP = [
+  "Executing actions with care",
+  "reversib\\w*",
+  "confirm\\w*",
+  "approval in one context",
+  "check with the user before proceeding",
+  "ask the user before",
+  "Authorization stands for the scope specified",
+  "Match the scope of your actions",
+  "hard to reverse",
+  "hard-to-reverse",
+  "risky actions",
+  "destructive actions",
+  "Destructive operations",
+  "Actions visible to others",
+  "Uploading content to third-party",
+  "Before deleting or overwriting",
+  "before deleting",
+  "before overwriting",
+  "before pushing",
+  "uncommitted",
+  "bypassing safety checks",
+  "as a shortcut",
+  "look at the target",
+  "publishes it",
+  "cached or indexed",
+  "report outcomes faithfully",
+  "spirit and letter",
+  "measure twice",
+  "when in doubt, ask before acting",
+  "investigate before",
+  "git status",
+  "files you created yourself",
+]
 
 // collect merges the packs with the owner's rules: a rule of theirs with a
 // pack rule's id changes that one, a new id is added beside them.

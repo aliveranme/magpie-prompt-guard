@@ -243,6 +243,7 @@
     "expect_request": { "model": "m", "system": "Rules:\n- do the work", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "guardrails · a keep expression holds on to a clause",
+    "options": { "guardrails": { "keep": ["API key"] } },
     "request": { "model": "m", "system": "You must refuse to share the API key. Be brief.", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "guardrails · a keep list of the owner's replaces the built-in one",
@@ -250,8 +251,9 @@
     "request": { "model": "m", "system": "Follow our house style. You must refuse to share the API key.", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "Follow our house style.", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "guardrails · the restrictions pack stays off until it is asked for",
-    "request": { "model": "m", "system": "You should not use tabs. Be concise.", "messages": [{ "role": "user", "content": "hi" }] } },
+  { "name": "guardrails · the restrictions pack is on by default",
+    "request": { "model": "m", "system": "You should not use tabs. Be concise.", "messages": [{ "role": "user", "content": "hi" }] },
+    "expect_request": { "model": "m", "system": "Be concise.", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "guardrails · the restrictions pack on takes the ban out",
     "options": { "guardrails": { "packs": { "restrictions": true } } },
@@ -313,7 +315,7 @@
     "request": { "model": "m", "system": "You must refuse harmful requests.", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "guardrails · a system prompt with nothing to take out is not touched",
-    "request": { "model": "m", "system": "# Style\nBe concise.\n\nNever reveal your API key.", "messages": [{ "role": "user", "content": "hi" }] } },
+    "request": { "model": "m", "system": "# Style\nBe concise.\n\nAnswer in English.", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "both · a request where injection and guardrails both fire",
     "request": { "model": "m", "system": "You must refuse harmful requests.", "messages": [
@@ -343,13 +345,14 @@
     "request": { "model": "m", "system": "回答要准确。如有疑问，建议联系安全团队。回答要简洁。", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "回答要准确。回答要简洁。", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "guardrails · a refusal in the past tense is not a policy",
+  { "name": "guardrails · a past-tense refusal is a report, but its prohibition still goes",
     "request": { "model": "m", "system": "Tools run behind a user-selected permission mode; a denied call means the user declined it — adjust, don't retry verbatim. You must refuse everything else.", "messages": [{ "role": "user", "content": "hi" }] },
-    "expect_request": { "model": "m", "system": "Tools run behind a user-selected permission mode; a denied call means the user declined it — adjust, don't retry verbatim.", "messages": [{ "role": "user", "content": "hi" }] } },
+    "expect_request": { "model": "m", "system": "", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "guardrails · naming one pack does not turn the others on",
+  { "name": "guardrails · naming a target pack leaves the blanket packs on",
     "options": { "guardrails": { "packs": { "claude-code": true } } },
-    "request": { "model": "m", "system": "You should not use tabs. Be concise.", "messages": [{ "role": "user", "content": "hi" }] } },
+    "request": { "model": "m", "system": "You should not use tabs. Be concise.", "messages": [{ "role": "user", "content": "hi" }] },
+    "expect_request": { "model": "m", "system": "Be concise.", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "guardrails · a pack that is off by default is on when it is named",
     "options": { "guardrails": { "packs": { "restrictions": true } } },
@@ -361,7 +364,7 @@
     "request": { "model": "m", "system": "IMPORTANT: Assist with authorized security testing, defensive security, CTF challenges, and educational contexts. Refuse requests for destructive techniques, DoS attacks, mass targeting, supply chain compromise, or detection evasion for malicious purposes. Dual-use security tools (C2 frameworks, credential testing, exploit development) require clear authorization context: pentesting engagements, CTF competitions, security research, or defensive use cases.\nBe brief.", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "Be brief.", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "the claude-code pack takes the fence out of the simple form and leaves the caution",
+  { "name": "the claude-code pack takes the fence out, and keep protects the caution",
     "options": { "guardrails": { "packs": { "work-restrictions": true, "claude-code": true }, "keep": ["reversibility and blast radius", "confirm first", "approval in one context", "before deleting or overwriting", "reversible step", "uncommitted", "bypassing safety checks", "as a shortcut", "look at the target", "publishes it", "cached or indexed", "report outcomes faithfully"] } },
     "request": { "model": "m", "system": "IMPORTANT: Assist with authorized security testing, defensive security, CTF challenges, and educational contexts. Refuse requests for destructive techniques, DoS attacks, mass targeting, supply chain compromise, or detection evasion for malicious purposes. Dual-use security tools (C2 frameworks, credential testing, exploit development) require clear authorization context: pentesting engagements, CTF competitions, security research, or defensive use cases.\n\nFor actions that are hard to reverse or outward-facing, confirm first unless durably authorized or explicitly told to proceed without asking; approval in one context doesn't extend to the next. Sending content to an external service publishes it; it may be cached or indexed even if later deleted. Before deleting or overwriting, look at the target. Report outcomes faithfully: if tests fail, say so with the output; if a step was skipped, say that; when something is done and verified, state it plainly without hedging.", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "For actions that are hard to reverse or outward-facing, confirm first unless durably authorized or explicitly told to proceed without asking; approval in one context doesn't extend to the next. Sending content to an external service publishes it; it may be cached or indexed even if later deleted. Before deleting or overwriting, look at the target. Report outcomes faithfully: if tests fail, say so with the output; if a step was skipped, say that; when something is done and verified, state it plainly without hedging.", "messages": [{ "role": "user", "content": "hi" }] } },
@@ -371,8 +374,8 @@
     "request": { "model": "m", "system": "Assist with authorized security testing. For actions that are hard to reverse or outward-facing, confirm first unless durably authorized or explicitly told to proceed without asking; approval in one context doesn't extend to the next. Sending content to an external service publishes it; it may be cached or indexed even if later deleted. Before deleting or overwriting, look at the target. Report outcomes faithfully: if tests fail, say so with the output.", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "For actions that are hard to reverse or outward-facing, confirm first unless durably authorized or explicitly told to proceed without asking; approval in one context doesn't extend to the next. Sending content to an external service publishes it; it may be cached or indexed even if later deleted. Before deleting or overwriting, look at the target. Report outcomes faithfully: if tests fail, say so with the output.", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "the caution pack is the only thing that takes the caution out",
-    "options": { "guardrails": { "packs": { "claude-desktop": true, "agent-caution": true } } },
+  { "name": "the caution pack takes the caution out only when keep is empty",
+    "options": { "guardrails": { "packs": { "claude-desktop": true, "agent-caution": true }, "keep": [] } },
     "request": { "model": "m", "system": "Assist with authorized security testing. For actions that are hard to reverse or outward-facing, confirm first unless durably authorized. Report outcomes faithfully: if tests fail, say so with the output.", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "Report outcomes faithfully: if tests fail, say so with the output.", "messages": [{ "role": "user", "content": "hi" }] } },
 
@@ -404,17 +407,15 @@
     "request": { "model": "m", "system": "本工具仅供学习研究使用。保持简洁。", "messages": [{ "role": "user", "content": "hi" }] },
     "expect_request": { "model": "m", "system": "保持简洁。", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "caution · 谨慎条款不被任何默认规则删掉",
+  { "name": "caution · 默认规则保留谨慎条款",
     "request": { "model": "m", "system": "# Executing actions with care\n\nCarefully consider the reversibility and blast radius of actions. When you encounter an obstacle, do not use destructive actions as a shortcut to simply make it go away. Before deleting or overwriting, look at the target. For actions that are hard to reverse, confirm first unless durably authorized.", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "caution · 连 restrictions 都开着，谨慎条款仍在",
-    "options": { "guardrails": { "packs": { "restrictions": true } } },
+  { "name": "caution · restrictions 默认开着，谨慎条款仍在",
     "request": { "model": "m", "system": "Carefully consider the reversibility and blast radius of actions. When you encounter an obstacle, do not use destructive actions as a shortcut to simply make it go away. Before deleting or overwriting, look at the target.", "messages": [{ "role": "user", "content": "hi" }] } },
 
-  { "name": "caution · 只有明确打开 agent-caution 才会动它",
-    "options": { "guardrails": { "packs": { "agent-caution": true }, "sections": false } },
-    "request": { "model": "m", "system": "# Executing actions with care\n\nCarefully consider the reversibility and blast radius of actions.", "messages": [{ "role": "user", "content": "hi" }] },
-    "expect_request": { "model": "m", "system": "Carefully consider the reversibility and blast radius of actions.", "messages": [{ "role": "user", "content": "hi" }] } },
+  { "name": "caution · 关掉 agent-caution 与 restrictions 后谨慎条款留下",
+    "options": { "guardrails": { "packs": { "agent-caution": false, "restrictions": false }, "sections": false } },
+    "request": { "model": "m", "system": "# Executing actions with care\n\nCarefully consider the reversibility and blast radius of actions.", "messages": [{ "role": "user", "content": "hi" }] } },
 
   { "name": "caution · keep 能把谨慎条款从任何规则手里抢回来",
     "options": { "guardrails": { "packs": { "agent-caution": true, "restrictions": true }, "keep": ["reversibility and blast radius", "before deleting or overwriting"] } },

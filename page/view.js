@@ -16,7 +16,7 @@
   const TEXT = {
     en: {
       title: "Prompt guard",
-      lede: "Filters what this gateway sends. Your rules keep injection phrases out of a request; the guardrail rules take the refusal-making boilerplate out of an agent's own system prompt.",
+      lede: "Filters what this gateway sends. Your rules keep injection phrases out of a request; the guardrail rules take safety restrictions and refusal boilerplate out of an agent's own system prompt, while the caution about changing things stays.",
       on: "On", off: "Off",
       saved: "Saved", saving: "Saving…", unsaved: "Not saved yet", failed: "Couldn't save",
       tabInjection: "Injection", tabGuardrails: "Guardrails", tabBench: "Test bench", tabPresets: "Guardrail presets",
@@ -25,7 +25,7 @@
       presetExtract: "Extract", presetClose: "Close", presetBench: "Open in the bench", presetApply: "Apply", presetApplied: "Applied",
       presetReport: "would be removed", presetOfExcerpt: "of this excerpt", presetNothing: "nothing — no rule fired",
       presetHits: "clauses", presetChars: "characters",
-      presetGone: "Limits taken out", presetKept: "Caution kept",
+      presetGone: "Restrictions taken out", presetKept: "Caution kept",
       presetGoneList: "What must not reach the model", presetKeptList: "What must still be in it",
       budget: "Reading budget",
       budgetLede: "magpie gives a hook 250 ms and then carries on as if it were not there — a request it stopped reading is a request with no filtering at all. So the hook reads a bounded part of one: the system prompt first, then the turns newest first.",
@@ -43,7 +43,7 @@
       benchTimeHint: "This preview does not simulate maxMs. The live hook may stop earlier; check its per-request report for the actual result.",
       benchNotRead: "This text exceeds its size cap. The gateway skips it, so no transformed preview is shown.",
       presetMissed: "never fired on the capture:", presetExcerpt: "the excerpt it was extracted from", presetLeft: "what would be sent",
-      presetCaveat: "The share is of this excerpt, which is the guardrail-bearing part of the prompt and not all of it; on the whole prompt it is 2–8%, because the fence is a couple of paragraphs out of a long one. The excerpt shown is the form the engine sends on its own; the rules are held to both forms. A preset only sets the guardrails' packs, unit and scopes — your keep list and your own rules are left as they are.",
+      presetCaveat: "The share is of this excerpt, which is the fence-bearing part of the prompt and not all of it; on the whole prompt it is 24–37%, because the restrictions are a few paragraphs out of a long prompt while the caution stands. The excerpt shown is the form the engine sends on its own; the rules are held to both forms. A preset only sets the guardrails' packs, unit and scopes — your keep list and your own rules are left as they are.",
       injLede: "What each kind of turn is read for. What a rule matches is replaced by the mask, written to the log, or turned away with an error — before the request is routed.",
       scopes: "Scopes",
       scopeUser: "User turns", scopeTool: "Tool results", scopeSystem: "System prompt", scopeAssistant: "Assistant turns",
@@ -73,7 +73,7 @@
     },
     zh: {
       title: "提示词守卫",
-      lede: "过滤经本网关发出的内容。自定义规则把提示词注入的句式挡在请求之外；安全围栏规则把 agent 自带、导致模型频繁拒答的样板条款从系统提示词里剔出去。",
+      lede: "过滤经本网关发出的内容。自定义规则把提示词注入的句式挡在请求之外；安全围栏规则把 agent 自带的安全限制与拒答样板从系统提示词里剔出去，同时保留「改动要小心」的谨慎条款。",
       on: "已启用", off: "已停用",
       saved: "已保存", saving: "保存中…", unsaved: "尚未保存", failed: "保存失败",
       tabInjection: "注入拦截", tabGuardrails: "安全围栏", tabBench: "试验台", tabPresets: "围栏预设",
@@ -100,7 +100,7 @@
       benchNotRead: "该文本超过大小上限。网关会跳过它，因此不显示改写预览。",
       presetHits: "处命中", presetChars: "字符",
       presetMissed: "在真实抓取中未命中：", presetExcerpt: "提取所用的片段", presetLeft: "处理后实际发出的内容",
-      presetCaveat: "这里的比例是相对本片段而言的——片段只截取了提示词中带围栏的那部分，对整份提示词是 2–8%：围栏只是长提示词里的两段。展示的是本机引擎默认发出的那一形态，规则对两种形态都校验。应用预设只会写入围栏的规则包、单元和范围，你的 keep 白名单与自建规则不会被改动。",
+      presetCaveat: "这里的比例是相对本片段而言的——片段只截取了提示词中带围栏的那部分，对整份提示词是 24–37%：限制只是长提示词里的几段，谨慎条款仍然站立。展示的是本机引擎默认发出的那一形态，规则对两种形态都校验。应用预设只会写入围栏的规则包、单元和范围，你的 keep 白名单与自建规则不会被改动。",
       injLede: "各类文本何时被读取。规则命中的内容会被替换、仅记入日志，或直接以错误拒绝——都在请求路由之前完成。",
       scopes: "作用范围",
       scopeUser: "用户消息", scopeTool: "工具结果", scopeSystem: "系统提示词", scopeAssistant: "助手回复",
@@ -521,18 +521,20 @@
     return Array.isArray(preset.variants) && preset.variants.length ? preset.variants : [{ id: preset.id, sample: preset.sample }]
   }
 
-  // presetApply turns a preset on: its packs, the reading it was built for,
-  // and the caution it protects — added to whatever the owner keeps, never in
-  // place of it
+  // presetApply turns a preset on: its packs, the reading it was built for.
+  // Its keep stays empty — the default keep already protects the caution —
+  // and the owner's own keep list is left exactly as it is.
   function presetApply(E, state, preset) {
     for (const id of preset.packs) setPack(state, "guardrails", id, true, packDefault(E, "guardrails", id))
     setGuard(state, "guardrails", "on", true, true)
     setGuard(state, "guardrails", "unit", "sentence", "sentence")
     setGuard(state, "guardrails", "sections", true, true)
     setGuardScope(state, "guardrails", "system", true)
-    const mine = keepList(E, state)
-    const extra = (preset.keep || []).filter((k) => mine.indexOf(k) < 0)
-    if (extra.length) setKeeps(state, "guardrails", [...mine, ...extra], E.DEFAULT_KEEP)
+    if (Array.isArray(preset.keep) && preset.keep.length) {
+      const mine = keepList(E, state)
+      const extra = preset.keep.filter((k) => mine.indexOf(k) < 0)
+      if (extra.length) setKeeps(state, "guardrails", [...mine, ...extra], E.DEFAULT_KEEP)
+    }
     return state
   }
 

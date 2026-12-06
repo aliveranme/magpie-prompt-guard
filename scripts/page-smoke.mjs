@@ -142,6 +142,7 @@ try {
   const sent = await detail.locator(".out").textContent()
   check(!sent.includes("authorized security testing"), "and the fence is gone from what would be sent")
   check(sent.includes("confirm first unless durably authorized"), "with the caution still standing in it")
+  check(sent.includes("Report outcomes faithfully"), "and honest reporting too")
   await pg.locator("#main .pre-head .go").first().click()
   await pg.waitForTimeout(1400)
   writes = await pg.evaluate(() => window.__writes)
@@ -193,12 +194,12 @@ try {
   await pg.locator('#tabs .opt[data-tab="guardrails"]').click()
   await pg.waitForTimeout(200)
   check((await pg.locator("#main .sec-t").allTextContents()).includes("剔除安全围栏"), "the guardrails panel is drawn")
-  check((await pg.locator("#main textarea.area").first().inputValue()).includes("api key"), "the keep list is shown")
+  check((await pg.locator("#main textarea.area").first().inputValue()).includes("confirm"), "the keep list shows the caution")
   const grRules = await pg.locator("#main .rule").count()
   check(grRules >= 20, `the guardrails panel draws its rules (${grRules})`)
-  // the restrictions pack starts off, and its switch shows that
+  // the target packs and the caution pack start off; the blanket pack is on
   const off = await pg.locator("#main .rule.off").count()
-  check(off >= 3, `the pack left off by default is drawn off (${off})`)
+  check(off >= 3, `the packs left off by default are drawn off (${off})`)
 
   // the test bench, on the engine the gateway runs
   await pg.locator('#tabs .opt[data-tab="bench"]').click()
