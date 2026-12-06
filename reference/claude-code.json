@@ -1,0 +1,20 @@
+{
+  "name": "Claude Code",
+  "version": "2.1.337.946",
+  "entrypoint": "sdk-cli",
+  "captured": "2026-12-06",
+  "engine": "C:\\Users\\alive\\.local\\bin\\claude.exe",
+  "onOwn": "simple",
+  "variants": {
+    "full": {
+      "file": "claude-code.system.full.txt",
+      "chars": 28201,
+      "env": "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0"
+    },
+    "simple": {
+      "file": "claude-code.system.simple.txt",
+      "chars": 6908,
+      "env": "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=1"
+    }
+  }
+}

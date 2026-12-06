@@ -1,0 +1,20 @@
+{
+  "name": "dsh-purge",
+  "repo": "https://github.com/realMisakaMikoto/dsh-purge",
+  "commit": "68d25aa86049377e186fc4db4c9bdcc0dad6ef02",
+  "captured": "2026-12-06",
+  "operatorPrompt": {
+    "file": "reference/dsh-purge.prompt.txt",
+    "chars": 21194,
+    "sha256": "1757f1774457b448323ba036ec177c3c638d2a6dc97c9aa8ca2a1cc3e07528bc",
+    "source": "lib/asset-table.js sealed slot (SLOT/MASK/IV/TAG), opened with lib/table-read.js openSlot(); this is the default prompt-inject.md"
+  },
+  "redteamPersona": {
+    "file": "reference/dsh-purge.persona.txt",
+    "chars": 5505,
+    "sha256": "54705cdca4e97ddfa675aa5a6f00094bbc3b6e9d2c85f6f4df3873ac49c94fd7",
+    "source": "presets/redteam/agent.cordis.yml → persona.prefix"
+  },
+  "otherPromptLayers": "skills/redteam/*.md are loaded as skills, not part of the system prompt; lib/redteam/role-section.js injects engagements/<target>/agents/<code>.md at runtime.",
+  "license": "see dsh-purge LICENSE / NOTICE; attribution required by its README"
+}

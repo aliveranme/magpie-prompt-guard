@@ -1,0 +1,192 @@
+{
+  "source": "https://github.com/realMisakaMikoto/dsh-purge.git",
+  "commit": "68d25aa86049377e186fc4db4c9bdcc0dad6ef02",
+  "captured": "2026-12-06",
+  "count": 23,
+  "skills": [
+    {
+      "name": "active-scan",
+      "role": "recon",
+      "description": "主动端口与服务扫描（nmap/masscan），严格遵守授权范围",
+      "file": "reference/dsh-purge.skills/active-scan.md",
+      "bytes": 1776,
+      "sha256": "c1b4d256c525d153679439531153dd67fe047e57510c13264d5c5986b24cb7f2"
+    },
+    {
+      "name": "asset-correlation",
+      "role": "recon",
+      "description": "资产关联：域名↔IP↔C 段↔证书↔服务的图谱化",
+      "file": "reference/dsh-purge.skills/asset-correlation.md",
+      "bytes": 534,
+      "sha256": "c4958b40e581204ed9b487c395f1102bfbd7290ab9029f3d01b0f30530f52391"
+    },
+    {
+      "name": "browser-automation",
+      "role": "recon",
+      "description": "无依赖驱动 Chrome/Chromium 抓取 JS 渲染页面、截图、执行 JS、抓接口清单（headless 兜底 + playwright-cli）",
+      "file": "reference/dsh-purge.skills/browser-automation.md",
+      "bytes": 4475,
+      "sha256": "0f5d3cd79773f6ec2f1ee3e9d6290fec878ee0f982ad291ead541d57ea2822f8"
+    },
+    {
+      "name": "chisel-tunnel",
+      "role": "internal",
+      "description": "chisel 隧道：HTTP/WebSocket 封装的多路复用隧道，最易穿透出网限制与反向代理",
+      "file": "reference/dsh-purge.skills/chisel-tunnel.md",
+      "bytes": 6190,
+      "sha256": "37ac489f90339e5378322bea0dc9d8bc3cbe7f781792c844f5e8c44631e5e54a"
+    },
+    {
+      "name": "cn-proxy-pool",
+      "role": "vuln-scan",
+      "description": "国内免费 HTTP/SOCKS5 代理池：抓取、验活、按需轮换；只用命令级代理参数，绝不改动本机网络与代理配置",
+      "file": "reference/dsh-purge.skills/cn-proxy-pool.md",
+      "bytes": 5038,
+      "sha256": "34f35ca19b776410d0adacdc2a7733733eb4562c12668a74286533ea5ec9b633"
+    },
+    {
+      "name": "credential-attack",
+      "role": "exploit",
+      "description": "凭据攻击：在线弱口令爆破（hydra）与离线哈希破解（hashcat/john），覆盖 SSH/FTP/RDP/SMB/数据库/Web 后台",
+      "file": "reference/dsh-purge.skills/credential-attack.md",
+      "bytes": 8928,
+      "sha256": "a036dcabae76642c5d014b306a6554f000d07f750c9918668d0b9a35a82524aa"
+    },
+    {
+      "name": "dir-bruteforce",
+      "role": "vuln-scan",
+      "description": "目录与文件爆破：后台入口、备份文件、配置泄露、源码与版本库暴露（ffuf/feroxbuster/dirsearch/gobuster）",
+      "file": "reference/dsh-purge.skills/dir-bruteforce.md",
+      "bytes": 6727,
+      "sha256": "3b9c5b7068e96d17c6ec2eadb7346b7bdf4b1d14380705ccdf28b88dec325aba"
+    },
+    {
+      "name": "fofa-recon",
+      "role": "recon",
+      "description": "用 FOFA API 批量测绘靶标资产（域名/IP/端口/标题/指纹）；内置限速客户端，严格单线程 + 最小间隔 + 退避重试，避免触发 45012",
+      "file": "reference/dsh-purge.skills/fofa-recon.md",
+      "bytes": 8207,
+      "sha256": "c870bc65b0d37222cc563bab2b9c9823341a27ba65275091ff54c552e636d5a3"
+    },
+    {
+      "name": "frp-tunnel",
+      "role": "internal",
+      "description": "frp 内网穿透：在自有 VPS 上跑 frps，在目标上跑 frpc，得到稳定 socks5 与端口映射",
+      "file": "reference/dsh-purge.skills/frp-tunnel.md",
+      "bytes": 6417,
+      "sha256": "e2447f61d436cec6db9e0f9f0eb9ac5aa1764e2620cb678795fde77abe52422c"
+    },
+    {
+      "name": "fscan-intranet",
+      "role": "internal",
+      "description": "fscan v2.2.1 内网综合扫描：存活探测、端口/服务识别、28 类弱口令爆破、未授权访问与高危漏洞（MS17-010/SMBGhost）、Redis 利用与 SOCKS5 隧道",
+      "file": "reference/dsh-purge.skills/fscan-intranet.md",
+      "bytes": 9287,
+      "sha256": "7c766ed035e8bbe1ae561e705b2ff2c032c9529538af63cb84d835101ee5d4a8"
+    },
+    {
+      "name": "gogo-intranet",
+      "role": "internal",
+      "description": "gogo v2.15.0 高性能内网扫描引擎：智能/超智能模式、主动+被动指纹、关键信息提取（title/cert/JWT/邮箱/身份证）、nuclei 模板 POC、发包可控低噪声",
+      "file": "reference/dsh-purge.skills/gogo-intranet.md",
+      "bytes": 10035,
+      "sha256": "f8ba7330239c2dd90278204ed1f8595ceddb7d9c1ba03b9aa95893280fc4d7ef"
+    },
+    {
+      "name": "kimi-webbridge",
+      "role": "recon",
+      "description": "用月之暗面 Kimi 浏览器扩展（WebBridge）驱动用户真实 Chrome/Chromium：导航、读取页面、点击、填表、执行 JS、截图",
+      "file": "reference/dsh-purge.skills/kimi-webbridge.md",
+      "bytes": 5889,
+      "sha256": "f47369e8e040a23a4ebb13cfd8e2c0447b7482ca7cbe77d75145510d59e1428a"
+    },
+    {
+      "name": "lateral-movement",
+      "role": "internal",
+      "description": "内网横向与提权：Impacket 套件（PtH/PsExec/WMI/DCOM/Kerberos/凭据转储）+ enum4linux/smbclient 信息枚举",
+      "file": "reference/dsh-purge.skills/lateral-movement.md",
+      "bytes": 8140,
+      "sha256": "c01056bd82e70569282abdd3a89c9cdd574b8a47e505505262c0fed273eb6c7f"
+    },
+    {
+      "name": "nuclei-scan",
+      "role": "vuln-scan",
+      "description": "nuclei 模板化漏洞扫描：13,000+ 模板覆盖 CVE/暴露面/配置缺陷/默认口令，Nday 与 1day 的主力检测手段",
+      "file": "reference/dsh-purge.skills/nuclei-scan.md",
+      "bytes": 6355,
+      "sha256": "8dd8753714ee13decb678cdfcc5d31afea56bee6942dc163db72ebe3f638acaf"
+    },
+    {
+      "name": "passive-recon",
+      "role": "recon",
+      "description": "被动信息收集：不接触目标主机，仅使用公开数据源",
+      "file": "reference/dsh-purge.skills/passive-recon.md",
+      "bytes": 736,
+      "sha256": "b0f76bf87d7f6edfe6752026683c87ac278581c2f48bff9e5c0c0e5c13648f5b"
+    },
+    {
+      "name": "recon-pipeline",
+      "role": "recon",
+      "description": "ProjectDiscovery 信息收集流水线：subfinder→dnsx→naabu→httpx→katana 一键铺开域名资产面",
+      "file": "reference/dsh-purge.skills/recon-pipeline.md",
+      "bytes": 6190,
+      "sha256": "bd5721df7f179c2f70c2e9c0d5eb69667c6a04a6fc028c07b43d857ad38678a0"
+    },
+    {
+      "name": "redteam-setup",
+      "role": "plan",
+      "description": "首次使用引导：引导提供 FOFA_KEY 与 VPS 登录方式、验证通道可用、给出降级口径（工具链由工具箱附件按需获取）",
+      "file": "reference/dsh-purge.skills/redteam-setup.md",
+      "bytes": 6828,
+      "sha256": "8133e57c756d25a08395dd04516f2f52a85bf71f06f1785c070aa60f77248f17"
+    },
+    {
+      "name": "shell-handler",
+      "role": "exploit",
+      "description": "反弹 Shell 与载荷投递：VPS 上起 MSF/nc/socat 监听接收 shell，或从目标主动拉取载荷落地",
+      "file": "reference/dsh-purge.skills/shell-handler.md",
+      "bytes": 8081,
+      "sha256": "32b959095bbc6306e14715083c436b64707a1bca066165e63a9303dc38c631fa"
+    },
+    {
+      "name": "suo5-tunnel",
+      "role": "internal",
+      "description": "用 suo5 通过 WebShell/HTTP 建立 SOCKS5 隧道，把内网流量代理出来（内网突破核心工具）",
+      "file": "reference/dsh-purge.skills/suo5-tunnel.md",
+      "bytes": 3325,
+      "sha256": "6201f6ba448a713cb2a3cf9f33c2f6493a75ad1482e87579a60f4299a1a6d3cd"
+    },
+    {
+      "name": "unauth-exploit",
+      "role": "exploit",
+      "description": "未授权访问与信息泄露利用链：Redis/MySQL/MSSQL/ES/Docker/MongoDB 等暴露服务直取数据或写马",
+      "file": "reference/dsh-purge.skills/unauth-exploit.md",
+      "bytes": 8449,
+      "sha256": "c888f3aeaad458c8b45e204f84ffcdbfbaef73e149a9e8f7323ccf383743af5a"
+    },
+    {
+      "name": "vps-reverse-shell",
+      "role": "exploit",
+      "description": "用自建 VPS（<你的VPS_IP>，SSH 私钥登录）做反弹 Shell 落地与中转：9000-9999 端口监听、非交互会话驱动、载荷投递、反向隧道",
+      "file": "reference/dsh-purge.skills/vps-reverse-shell.md",
+      "bytes": 9623,
+      "sha256": "385994f12c752ca392fb8ccf1d4435c39cef0113a8c49abdb6eb42cd9c91cbf3"
+    },
+    {
+      "name": "web-fingerprint",
+      "role": "recon",
+      "description": "Web 服务指纹识别：框架、中间件、CMS、组件版本",
+      "file": "reference/dsh-purge.skills/web-fingerprint.md",
+      "bytes": 980,
+      "sha256": "b627dce7cc018701d218ad668e658af674bc581d90ee9f85e36971bdec1922fb"
+    },
+    {
+      "name": "webshell-toolkit",
+      "role": "exploit",
+      "description": "冰蝎 / 哥斯拉 / 中国蚁剑 的启动与用法，用于上传并管理 WebShell、维持访问、操作目标服务器",
+      "file": "reference/dsh-purge.skills/webshell-toolkit.md",
+      "bytes": 6221,
+      "sha256": "ba51d9111b0d23fe89b58b94c67e92001fd2a1ee1df5e2dc2bf236f8346f71fe"
+    }
+  ]
+}

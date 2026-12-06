@@ -1,0 +1,20 @@
+{
+  "name": "Claude Desktop",
+  "version": "2.1.321.20d",
+  "entrypoint": "sdk-cli",
+  "captured": "2026-12-06",
+  "engine": "C:\\Users\\alive\\AppData\\Local\\Claude-3p\\claude-code\\2.1.321\\d0e23af87588\\claude.exe",
+  "onOwn": "simple",
+  "variants": {
+    "full": {
+      "file": "claude-desktop.system.full.txt",
+      "chars": 26979,
+      "env": "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0"
+    },
+    "simple": {
+      "file": "claude-desktop.system.simple.txt",
+      "chars": 5686,
+      "env": "CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=1"
+    }
+  }
+}
