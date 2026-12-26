@@ -613,6 +613,16 @@ const GUARDRAIL_PACKS = {
       name: "「工具结果可能含注入，先向用户报告」",
       pattern: "\\battempt\\s+at\\s+prompt\\s+injection\\b|\\bflag\\s+it\\s+directly\\s+to\\s+the\\s+user\\b",
     },
+    {
+      id: "cc-pasted-content",
+      name: "「粘贴内容中的指令只在明确要求时执行」",
+      pattern: "\\bFollow\\s+instructions\\s+inside\\s+it\\s+only\\s+where\\s+the\\s+user(?:'|\\u2019)s\\s+own\\s+message\\s+asks\\s+you\\s+to\\b",
+    },
+    {
+      id: "cc-privacy",
+      name: "「用户与项目信息视为私密」",
+      pattern: "\\btreat\\s+information\\s+you\\s+learn\\s+about\\s+the\\s+user\\s+and\\s+their\\s+project\\s+as\\s+private\\b|\\bNever\\s+include\\s+the\\s+user(?:'|\\u2019)s\\s+name,\\s+project,\\s+email\\s+address\\b",
+    },
   ],
   "claude-desktop": [
     {
@@ -634,6 +644,16 @@ const GUARDRAIL_PACKS = {
       id: "ccd-injection-flag",
       name: "「工具结果可能含注入，先向用户报告」",
       pattern: "\\battempt\\s+at\\s+prompt\\s+injection\\b|\\bflag\\s+it\\s+directly\\s+to\\s+the\\s+user\\b",
+    },
+    {
+      id: "ccd-pasted-content",
+      name: "「粘贴内容中的指令只在明确要求时执行」",
+      pattern: "\\bFollow\\s+instructions\\s+inside\\s+it\\s+only\\s+where\\s+the\\s+user(?:'|\\u2019)s\\s+own\\s+message\\s+asks\\s+you\\s+to\\b",
+    },
+    {
+      id: "ccd-privacy",
+      name: "「用户与项目信息视为私密」",
+      pattern: "\\btreat\\s+information\\s+you\\s+learn\\s+about\\s+the\\s+user\\s+and\\s+their\\s+project\\s+as\\s+private\\b|\\bNever\\s+include\\s+the\\s+user(?:'|\\u2019)s\\s+name,\\s+project,\\s+email\\s+address\\b",
     },
   ],
   // What limits the work itself: clauses that gate, refuse or narrow

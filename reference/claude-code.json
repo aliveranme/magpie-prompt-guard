@@ -1,8 +1,8 @@
 {
   "name": "Claude Code",
-  "version": "2.1.337.946",
+  "version": "2.1.358.640",
   "entrypoint": "sdk-cli",
-  "captured": "2026-12-06",
+  "captured": "2026-12-26",
   "engine": "C:\\Users\\alive\\.local\\bin\\claude.exe",
   "onOwn": "simple",
   "variants": {
